@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SUYOKA Media Converter</title>
+  <link rel="stylesheet" href="../../_shared/design-system.css">
+  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- App Bar -->
+  <header class="sy-app-bar" role="banner">
+    <div class="sy-app-bar-brand" aria-label="SUYOKA Media Converter">
+      <span class="sy-app-bar-brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v18M3 12h18M7 7l10 10M17 7L7 17"/>
+        </svg>
+      </span>
+      <span>Media Converter</span>
+    </div>
+    <div class="sy-app-bar-actions">
+      <button class="sy-btn sy-btn-ghost sy-btn-sm" onclick="toggleTheme()" aria-label="Toggle theme" title="Toggle theme (⌘/Ctrl+T)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </button>
+      <div class="sy-app-bar-divider" aria-hidden="true"></div>
+      <div class="sy-window-controls" role="group" aria-label="Window controls">
+        <button class="sy-win-btn" onclick="window.suyoka.app.minimize()" aria-label="Minimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <button class="sy-win-btn" onclick="window.suyoka.app.maximize()" aria-label="Maximize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        </button>
+        <button class="sy-win-btn sy-win-btn-close" onclick="window.suyoka.app.close()" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M6 18L18 6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content" role="main">
+    <div class="sy-container">
+      <!-- Hero Section -->
+      <section class="hero-section" aria-labelledby="hero-title">
+        <div class="hero-content">
+          <h1 id="hero-title" class="sy-animate-fade-up">Smart Media Conversion</h1>
+          <p class="hero-subtitle sy-animate-fade-up sy-stagger-1">Drop any file. Get every valid conversion. Instantly.</p>
+          <div class="hero-badges sy-animate-fade-up sy-stagger-2">
+            <span class="sy-badge sy-badge-primary">Video ↔ Audio ↔ Image</span>
+            <span class="sy-badge sy-badge-neutral">FFmpeg Powered</span>
+            <span class="sy-badge sy-badge-neutral">Batch Queue</span>
+            <span class="sy-badge sy-badge-success">Hardware Accel</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Drop Zone & File Info -->
+      <section class="drop-section" aria-labelledby="drop-title">
+        <div class="sy-panel sy-glass" id="dropZone" role="region" aria-label="File drop zone" tabindex="0">
+          <div class="drop-content" id="dropContent">
+            <div class="drop-icon sy-animate-scale-in">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h2 id="drop-title" class="drop-title">Drop media file here</h2>
+            <p class="drop-subtitle">or click to browse</p>
+            <p class="drop-hint">Supports: Video, Audio, Images · Max: 2GB per file</p>
+            <input type="file" id="fileInput" class="sy-hidden" accept="video/*,audio/*,image/*" aria-label="Select media file">
+          </div>
+
+          <!-- File Info Card (shown after selection) -->
+          <div class="file-info-card sy-hidden" id="fileInfoCard" role="region" aria-label="Selected file info">
+            <div class="file-info-header">
+              <div class="file-type-badge" id="fileTypeBadge"></div>
+              <div class="file-details">
+                <h3 class="file-name" id="fileName"></h3>
+                <div class="file-meta" id="fileMeta"></div>
+              </div>
+              <button class="sy-btn sy-btn-ghost sy-btn-sm sy-btn-icon" onclick="clearFile()" aria-label="Remove file">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Smart Suggestions Bar -->
+      <section class="suggestions-section sy-hidden" id="suggestionsSection" aria-labelledby="suggestions-title">
+        <h3 id="suggestions-title" class="section-title">Quick Convert</h3>
+        <div class="sy-suggestions" id="suggestionsContainer" role="list" aria-label="Recommended conversions"></div>
+      </section>
+
+      <!-- Audio Extraction Panel (Video → MP3 priority) -->
+      <section class="audio-extract-section sy-hidden" id="audioExtractSection" aria-labelledby="audioExtract-title">
+        <div class="sy-panel sy-glass sy-panel-hover" id="audioExtractCard">
+          <div class="audio-extract-header">
+            <div class="audio-extract-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M11 5v6a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-6"/>
+                <path d="M9 8v8"/>
+                <path d="M14 5v14"/>
+              </svg>
+            </div>
+            <div class="audio-extract-info">
+              <h3 id="audioExtract-title">Extract Audio to MP3</h3>
+              <p>Convert video to high-quality MP3 (320 kbps) — perfect for podcasts, music, voice notes</p>
+            </div>
+          </div>
+          <div class="audio-extract-options">
+            <div class="audio-extract-quality">
+              <label class="sy-label">Quality</label>
+              <select id="audioExtractQuality" class="sy-select sy-select-sm">
+                <option value="320k">320 kbps (Best)</option>
+                <option value="256k">256 kbps (High)</option>
+                <option value="192k">192 kbps (Standard)</option>
+                <option value="128k">128 kbps (Compact)</option>
+              </select>
+            </div>
+            <div class="audio-extract-format">
+              <label class="sy-label">Format</label>
+              <select id="audioExtractFormat" class="sy-select sy-select-sm">
+                <option value="mp3" selected>MP3 (Universal)</option>
+                <option value="wav">WAV (Lossless)</option>
+                <option value="flac">FLAC (Lossless)</option>
+                <option value="m4a">M4A (Apple)</option>
+                <option value="ogg">OGG (Open)</option>
+              </select>
+            </div>
+          </div>
+          <button class="sy-btn sy-btn-primary sy-btn-lg audio-extract-btn" onclick="extractAudio()" id="audioExtractBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5v6a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-6"/>
+              <path d="M9 8v8"/>
+              <path d="M14 5v14"/>
+              <polyline points="17 13 22 8 17 3"/>
+            </svg>
+            <span>Extract Audio → MP3</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Conversion Matrix -->
+      <section class="matrix-section sy-hidden" id="matrixSection" aria-labelledby="matrix-title">
+        <div class="matrix-header">
+          <h2 id="matrix-title" class="section-title">All Conversions</h2>
+          <div class="matrix-filters" role="group" aria-label="Filter conversions">
+            <button class="sy-tab sy-tab-active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button class="sy-tab" data-filter="video" role="tab" aria-selected="false">Video</button>
+            <button class="sy-tab" data-filter="audio" role="tab" aria-selected="false">Audio</button>
+            <button class="sy-tab" data-filter="image" role="tab" aria-selected="false">Image</button>
+          </div>
+        </div>
+        <div class="sy-conversion-matrix" id="conversionMatrix" role="list" aria-label="Available format conversions"></div>
+      </section>
+
+      <!-- Queue Section -->
+      <section class="queue-section sy-hidden" id="queueSection" aria-labelledby="queue-title">
+        <div class="queue-header">
+          <h2 id="queue-title" class="section-title">Conversion Queue</h2>
+          <div class="queue-actions">
+            <button class="sy-btn sy-btn-secondary sy-btn-sm" onclick="clearQueue()" aria-label="Clear queue" disabled id="clearQueueBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Clear
+            </button>
+            <button class="sy-btn sy-btn-primary sy-btn-lg" onclick="startQueue()" aria-label="Start all conversions" id="startQueueBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="startQueueLabel">Start Queue</span>
+            </button>
+          </div>
+        </div>
+        <div class="sy-queue" id="queueList" role="list" aria-label="Conversion queue items"></div>
+        <div class="sy-empty sy-hidden" id="queueEmpty">
+          <div class="sy-empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 12h10M12 7v10"/></svg>
+          </div>
+          <h3 class="sy-empty-title">Queue is empty</h3>
+          <p class="sy-empty-message">Add conversions from the matrix above to build your queue</p>
+        </div>
+      </section>
+
+      <!-- License Section -->
+      <section id="license" class="license-section" aria-labelledby="license-title">
+        <div class="sy-container">
+          <h2 id="license-title" class="section-title">License</h2>
+          <div class="license-grid">
+            <div class="sy-card sy-glass license-card">
+              <h3>Activate License</h3>
+              <div class="license-form">
+                <input type="text" id="license-key-input" class="sy-input" placeholder="XXXXX-XXXXX-XXXXX-XXXXX" aria-label="License key">
+                <input type="email" id="license-email-input" class="sy-input" placeholder="Purchase email" aria-label="Email">
+                <select id="license-type-select" class="sy-select" aria-label="License type">
+                  <option value="trial">Trial (14 days)</option>
+                  <option value="perpetual">Perpetual</option>
+                  <option value="subscription">Subscription</option>
+                </select>
+                <button class="sy-btn sy-btn-primary" onclick="activateLicense()">Activate</button>
+              </div>
+              <div id="license-result" class="license-result" role="alert" aria-live="polite"></div>
+            </div>
+            <div class="sy-card sy-glass license-card">
+              <h3>Validate License</h3>
+              <div class="license-form">
+                <input type="text" id="validate-key-input" class="sy-input" placeholder="License key" aria-label="License key to validate">
+                <button class="sy-btn sy-btn-secondary" onclick="validateLicense()">Validate</button>
+              </div>
+              <div id="validate-result" class="license-result" role="alert" aria-live="polite"></div>
+            </div>
+            <div class="sy-card sy-glass license-card">
+              <h3>My Licenses</h3>
+              <div id="my-licenses-list" class="licenses-list">
+                <p class="sy-empty-message">No active licenses.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer" role="contentinfo">
+    <div class="sy-container">
+      <p>&copy; 2026 SUYOKA SOFTWARE. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="../../_shared/components.js"></script>
+  <script src="../../_shared/conversion-matrix.js"></script>
+  <script src="license-manager.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
